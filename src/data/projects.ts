@@ -209,15 +209,16 @@ export const projects: Project[] = [
     details: [
       "Find any memory again with search, tags and favourites.",
       "Photos and videos live in Supabase Storage and memories in PostgreSQL, behind a sign-in.",
-      "Google Maps markers open a detailed view, with a small map preview from Geoapify.",
+      "Each pin opens its memory. The map uses MapLibre and OpenStreetMap data, so it needs no API key.",
     ],
-    tags: ["React Native", "Expo", "TypeScript", "Supabase", "PostgreSQL", "Google Maps", "Geoapify", "Tailwind CSS"],
+    tags: ["React Native", "Expo", "TypeScript", "Supabase", "PostgreSQL", "MapLibre", "Tailwind CSS"],
     github: "https://github.com/Nathan0820/SnapMap",
     image: {
-      src: "/projects/snapmap.png",
-      width: 1006,
-      height: 499,
-      alt: "Three SnapMap screens: a dinner in Chinatown, its place on the map, and the edit form",
+      src: "/projects/snapmap-still.webp",
+      width: 780,
+      height: 1560,
+      alt: "SnapMap on a phone: memories pinned to a map of London, which can be searched, opened and added to",
     },
+    gif: "/projects/snapmap-demo.gif",
   },
 ];

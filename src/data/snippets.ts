@@ -130,20 +130,31 @@ if (editOrderDescriptor.getQuantity().isPresent()
 }`,
   },
   snapmap: {
-    path: "components/Map.tsx",
+    path: "app/(tabs)/index.tsx",
     language: "tsx",
-    code: `{snappies.map((snappy) => (
-  <Marker
-    key={snappy.id}
-    coordinate={{ latitude: snappy.latitude!, longitude: snappy.longitude! }}
-  >
-    <Callout onPress={() => router.push(\`/snappies/\${snappy.id}\`)}>
-      <View className="p-2">
-        <Text className="text-lg font-bold">{snappy.title}</Text>
-        <Text className="text-sm text-gray-500">{snappy.date}</Text>
-      </View>
-    </Callout>
-  </Marker>
-))}`,
+    code: `const { data, error } = await supabase
+  .from('snappies')
+  .select('*')
+  .eq('user_id', session.user.id)
+  .order('date', { ascending: false });
+if (error) {
+  console.error(error);
+  return;
+}
+setSnappies(data);
+
+// filter snappies based on search
+const filteredSnappies = search === ''
+  ? snappies
+  : snappies?.filter(snappy => {
+    return (
+      snappy.title.toLowerCase()
+        .includes(search.toLowerCase())
+      || snappy.description.toLowerCase()
+        .includes(search.toLowerCase())
+      || snappy.location.toLowerCase()
+        .includes(search.toLowerCase())
+    )
+  });`,
   },
 };

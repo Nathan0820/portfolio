@@ -24,9 +24,10 @@ function LineNames({ on }: { on: LineId[] }) {
 async function Shots({ project }: { project: Project }) {
   const { image, gif, phoneImage, featured } = project;
   const snippet = snippets[project.id];
+  const isPortrait = image.height > image.width;
   return (
     <div className="shots relative">
-      <div className={phoneImage ? "sm:w-[86%]" : ""}>
+      <div className={phoneImage ? "sm:w-[86%]" : isPortrait ? "max-w-[19rem] [--code-size:0.71rem]" : ""}>
         <CodeReveal
           code={await highlight(snippet)}
           path={snippet.path}

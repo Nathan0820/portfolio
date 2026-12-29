@@ -622,7 +622,7 @@ li {
   min-width: 100%;
   padding: clamp(0.8rem, 2.5vw, 1.5rem);
   font-family: var(--font-code);
-  font-size: clamp(0.7rem, 0.62rem + 0.35vw, 0.875rem);
+  font-size: var(--code-size, clamp(0.7rem, 0.62rem + 0.35vw, 0.875rem));
   font-stretch: 75%;
   line-height: 1.7;
 }
