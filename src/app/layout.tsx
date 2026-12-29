@@ -1,21 +1,26 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
+
+const sofiaSans = localFont({
+  src: "./fonts/SofiaSans.woff2",
+  weight: "1 1000",
+  variable: "--font-sofia",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Nathan Wong | Portfolio",
-  description: "Computer Science student at NUS passionate about AI, Machine Learning, and Software Engineering",
+  description:
+    "Nathan Wong is a Computer Science student at NUS who builds web apps, ML models and the odd arcade game.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = { themeColor: "#ffffff" };
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <body suppressHydrationWarning className="font-sans antialiased">
-        {children}
-      </body>
+    <html lang="en" className={sofiaSans.variable} data-scroll-behavior="smooth">
+      <body>{children}</body>
     </html>
   );
 }

@@ -1,21 +1,24 @@
-import { Navigation } from "@/components/Navigation";
-import { FloatingShapes } from "@/components/FloatingShapes";
-import { HeroSection } from "@/components/HeroSection";
 import { AboutSection } from "@/components/AboutSection";
-import { ProjectsSection } from "@/components/ProjectsSection";
-import { EducationSection } from "@/components/EducationSection";
 import { ContactSection } from "@/components/ContactSection";
+import { EducationSection } from "@/components/EducationSection";
+import { Hero } from "@/components/Hero";
+import { ProjectsSection } from "@/components/ProjectsSection";
+import { SiteHeader } from "@/components/SiteHeader";
 
 export default function Home() {
   return (
-    <main className="min-h-screen relative overflow-hidden">
-      <FloatingShapes />
-      <Navigation />
-      <HeroSection />
-      <AboutSection />
-      <ProjectsSection />
-      <EducationSection />
-      <ContactSection />
-    </main>
+    <>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+      <SiteHeader />
+      <main id="main">
+        <Hero />
+        <ProjectsSection />
+        <AboutSection />
+        <EducationSection />
+        <ContactSection />
+      </main>
+    </>
   );
 }
