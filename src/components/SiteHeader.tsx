@@ -1,9 +1,9 @@
 const navLinks = [
-  { href: "#work", label: "Work", className: "max-[379px]:hidden" },
+  { href: "#work", label: "Work" },
   { href: "#projects", label: "Projects" },
   { href: "#about", label: "About", className: "max-sm:hidden" },
   { href: "#education", label: "Education", className: "max-sm:hidden" },
-  { href: "#contact", label: "Contact" },
+  { href: "#contact", label: "Contact", className: "max-[379px]:hidden" },
 ];
 
 export function SiteHeader() {

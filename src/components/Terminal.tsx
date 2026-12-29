@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { links, toolbox } from "@/data/profile";
 import { projects } from "@/data/projects";
-import { job } from "@/data/work";
+import { highlights, job } from "@/data/work";
 
 interface Entry {
   id: number;
@@ -32,6 +32,10 @@ const commands: Record<string, { about: string; run: (argument: string) => React
   whoami: {
     about: "who I am",
     run: () => `Nathan Wong. Computer Science student at NUS, and ${job.title.toLowerCase()} at ${job.company}.`,
+  },
+  work: {
+    about: "what I did in my internship",
+    run: () => highlights.map(({ skill, result }) => <Row key={skill} name={skill}>{result}</Row>),
   },
   ls: {
     about: "list my projects",
@@ -66,7 +70,7 @@ const commands: Record<string, { about: string; run: (argument: string) => React
   },
 };
 
-const shortcuts = ["help", "whoami", "ls", "skills", "cv", "sudo hire nathan"];
+const shortcuts = ["help", "whoami", "work", "ls", "skills", "cv", "sudo hire nathan"];
 
 function run(input: string): ReactNode {
   const [name, ...rest] = input.toLowerCase().split(/\s+/);
