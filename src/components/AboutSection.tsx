@@ -19,7 +19,7 @@ export function AboutSection() {
             <h2 className="section-heading">I like turning experiments into things people use.</h2>
             <p className="mt-6 max-w-[36rem] text-xl leading-normal">
               I&apos;m a Computer Science student at NUS, interested in machine learning, deep learning, NLP and
-              software engineering.
+              software engineering. I speak English, Mandarin, Malay and Cantonese.
             </p>
           </div>
         </div>

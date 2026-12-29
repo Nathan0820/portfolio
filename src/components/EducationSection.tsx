@@ -1,10 +1,10 @@
 import { courses, degree, hallYears, roles } from "@/data/profile";
 import { StudentPass } from "./StudentPass";
 
-/** The degree runs from August of its first year to August of its last. */
+/** The degree runs from August of its first year to May of its last. */
 function degreeProgress() {
   const start = Date.UTC(degree.from, 7);
-  const end = Date.UTC(degree.to, 7);
+  const end = Date.UTC(degree.to, 4, 31);
   return Math.min(1, Math.max(0, (Date.now() - start) / (end - start)));
 }
 
@@ -16,7 +16,7 @@ export function EducationSection() {
         <StudentPass progress={degreeProgress()} />
         <p className="mt-8 max-w-[36rem]">
           I specialise in artificial intelligence and machine learning, with coursework across algorithms, systems,
-          databases and software engineering.
+          networks and software engineering.
         </p>
         <h3 className="mt-9 text-2xl font-extrabold tracking-tight">Relevant coursework</h3>
         <ul className="mt-3 grid gap-x-8 sm:grid-cols-2">
@@ -37,7 +37,7 @@ export function EducationSection() {
           <span />
           <span className="role-years">
             {hallYears.map((year) => (
-              <span key={year}>{year}</span>
+              <span key={year}>{year.slice(2)}</span>
             ))}
           </span>
         </div>

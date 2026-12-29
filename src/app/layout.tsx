@@ -12,7 +12,7 @@ const sofiaSans = localFont({
 export const metadata: Metadata = {
   title: "Nathan Wong | Portfolio",
   description:
-    "Nathan Wong is a Computer Science student at NUS who builds web apps, ML models and the odd arcade game.",
+    "Nathan Wong is a Computer Science student at NUS and a software engineer intern who builds web apps, ML models and the odd arcade game.",
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff" };

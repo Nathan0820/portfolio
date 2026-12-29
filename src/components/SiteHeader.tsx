@@ -1,6 +1,7 @@
 const navLinks = [
+  { href: "#work", label: "Work", className: "max-[379px]:hidden" },
   { href: "#projects", label: "Projects" },
-  { href: "#about", label: "About", className: "max-[379px]:hidden" },
+  { href: "#about", label: "About", className: "max-sm:hidden" },
   { href: "#education", label: "Education", className: "max-sm:hidden" },
   { href: "#contact", label: "Contact" },
 ];

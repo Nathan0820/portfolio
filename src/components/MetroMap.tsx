@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { lines, projects, type LineId } from "@/data/projects";
+import { job } from "@/data/work";
 
 interface Station {
   x: number;
@@ -60,6 +61,7 @@ const wide: MapLayout = {
     vittv: { x: 450, y: 150, label: above(450, 150) },
     "spam-message-detector": { x: 515, y: 222, label: above(515, 222) },
     bznus: { x: 630, y: 294, label: above(630, 294) },
+    work: { x: 672, y: 150, label: above(672, 150) },
     "deep-asteroids": { x: 712, y: 222, label: above(712, 222) },
     threadnest: { x: 870, y: 135, spanY: 30, label: above(870, 128) },
     leetrick: { x: 1000, y: 150, label: above(1000, 150) },
@@ -96,6 +98,7 @@ const tall: MapLayout = {
       nameLines: ["Spam Message", "Detector"],
     },
     bznus: { x: 324, y: 410, label: { x: 304, y: 407, anchor: "end" } },
+    work: { x: 88, y: 440, label: { x: 107, y: 426, anchor: "start" }, nameLines: ["Software", "Practice"] },
     "deep-asteroids": { x: 186, y: 490, label: { x: 205, y: 487, anchor: "start" } },
     threadnest: { x: 73, y: 590, spanX: 30, label: { x: 128, y: 594, anchor: "start" } },
     leetrick: { x: 88, y: 670, label: { x: 107, y: 667, anchor: "start" } },
@@ -103,8 +106,25 @@ const tall: MapLayout = {
   next: { x: 88, y: 745, path: "M88 670 V726", label: { x: 107, y: 742, anchor: "start" } },
 };
 
+interface Stop {
+  id: string;
+  name: string;
+  kind: string;
+  lines: LineId[];
+}
+
 /** Oldest first, so that keyboard focus follows the map. */
-const stops = [...projects].reverse();
+const stops: Stop[] = projects
+  .map((project) => ({ id: project.id, name: project.title, kind: project.kind, lines: project.lines }))
+  .reverse();
+
+// The internship began in June 2026, after BZNUS.
+stops.splice(stops.findIndex((stop) => stop.id === "bznus") + 1, 0, {
+  id: job.id,
+  name: job.company,
+  kind: "Internship",
+  lines: ["javascript"],
+});
 
 const RADIUS = 11.5;
 
@@ -175,7 +195,7 @@ function MapDrawing({ layout, active, isTouched, className, onPreview }: MapDraw
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       className={className}
       role="group"
-      aria-label="Map of my projects, from 2024 to today"
+      aria-label="Map of my projects and work, from 2024 to today"
     >
       {layout.zones.map((zone, index) => (
         <g key={zone.label}>
@@ -228,16 +248,16 @@ function MapDrawing({ layout, active, isTouched, className, onPreview }: MapDraw
         kind="Where I study"
         isDimmed={false}
       />
-      {stops.map((project) => (
+      {stops.map((stop) => (
         <StationLink
-          key={project.id}
+          key={stop.id}
           layout={layout}
-          station={layout.stations[project.id]}
-          href={`#${project.id}`}
-          name={project.title}
-          kind={project.kind}
-          isDimmed={active !== null && !project.lines.includes(active)}
-          onPreview={(isShown) => onPreview?.(isShown ? project.id : null)}
+          station={layout.stations[stop.id]}
+          href={`#${stop.id}`}
+          name={stop.name}
+          kind={stop.kind}
+          isDimmed={active !== null && !stop.lines.includes(active)}
+          onPreview={(isShown) => onPreview?.(isShown ? stop.id : null)}
         />
       ))}
       <StationLink
@@ -257,7 +277,7 @@ function MapDrawing({ layout, active, isTouched, className, onPreview }: MapDraw
 function Previews({ shown }: { shown: string | null }) {
   return (
     <div aria-hidden="true" className="max-lg:hidden">
-      {stops.map((project) => {
+      {projects.map((project) => {
         const { x, y, spanY = 0 } = wide.stations[project.id];
         const isAbove = y > wide.height / 2;
         return (
@@ -300,8 +320,8 @@ export function MetroMap() {
 
       <div className="mt-6 lg:mt-5 lg:flex lg:items-start lg:justify-between lg:gap-10">
         <p className="max-w-[30rem] text-base leading-snug text-ink-soft">
-          Each line is a technology and each stop is a project, in the order I built them. Where lines meet, the
-          project uses them all.
+          Each line is a technology and each stop is a project or a job, in time order. Where lines meet, the project
+          uses them all.
         </p>
         <div role="group" aria-label="Highlight a line on the map" className="mt-3 flex flex-wrap gap-x-6 lg:-mt-2 lg:shrink-0 lg:flex-nowrap">
           {lines.map((line) => (

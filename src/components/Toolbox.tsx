@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toolbox } from "@/data/profile";
-import { projectsUsing } from "@/data/tools";
+import { stopsUsing } from "@/data/tools";
 
 /** Four grab handles on the carriage rail, each holding a group of tools. */
 export function Toolbox() {
@@ -21,7 +21,7 @@ export function Toolbox() {
             <ul className="mt-1.5">
               {group.items.map((tool) => (
                 <li key={tool}>
-                  {projectsUsing(tool).length > 0 ? (
+                  {stopsUsing(tool).length > 0 ? (
                     <button
                       type="button"
                       aria-pressed={picked === tool}
@@ -45,11 +45,11 @@ export function Toolbox() {
         ) : (
           <>
             {picked} stops at{" "}
-            {projectsUsing(picked).map((project, index, all) => (
-              <span key={project.id}>
+            {stopsUsing(picked).map((stop, index, all) => (
+              <span key={stop.id}>
                 {index > 0 && (index === all.length - 1 ? " and " : ", ")}
-                <a href={`#${project.id}`} className="text-link">
-                  {project.title}
+                <a href={`#${stop.id}`} className="text-link">
+                  {stop.title}
                 </a>
               </span>
             ))}

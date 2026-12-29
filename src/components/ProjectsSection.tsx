@@ -194,7 +194,7 @@ function Details({ project }: { project: Project }) {
 
 export function ProjectsSection() {
   return (
-    <section id="projects" className="border-t border-rule pb-6 pt-16 lg:pt-24">
+    <section id="projects" className="pb-6 pt-16 lg:pt-24">
       <div className="wrap">
         <h2 className="section-heading">Every stop so far</h2>
         <p className="mt-4 text-xl text-ink-soft">Newest first. Ride the line back to where it started.</p>

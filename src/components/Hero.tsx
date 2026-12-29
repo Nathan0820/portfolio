@@ -10,7 +10,8 @@ export function Hero() {
         </h1>
         <div>
           <p className="max-w-[34rem] text-xl leading-normal text-ink-soft">
-            I study Computer Science at NUS in Singapore, and I&apos;m open to internships.
+            I study Computer Science at NUS in Singapore and work as a software engineer intern. I&apos;m open to new
+            internships.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href="#projects" className="button button-solid">
