@@ -2,36 +2,82 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import { lines, projects, type LineId, type Project } from "@/data/projects";
 
-const vars = (values: Record<string, number>) => values as CSSProperties;
-const laneOf = (id: LineId) => lines.findIndex((line) => line.id === id);
+/*
+ * The rail is the map from the top of the page, turned to run downwards. Positions are in rail units,
+ * which globals.css scales for phones. Each line keeps to its own track, and swings in beside
+ * JavaScript at a stop that it shares. Even numbers keep the tracks on whole pixels on phones.
+ */
+const RAIL_WIDTH = 126;
+const BEND_HEIGHT = 56;
+const ownTrack: Record<LineId, number> = { postgres: 14, javascript: 48, python: 84, java: 112 };
+const sharedTrack: Record<LineId, number> = { postgres: 32, javascript: 48, python: 64, java: 80 };
 
-/** Every line runs from its newest project down to the final stop, NUS. */
-const runs = lines.map((line) => ({
-  line,
-  first: projects.findIndex((project) => project.lines.includes(line.id)),
-  last: projects.length,
-}));
+/** The final stop, after the oldest project. Every line runs down to it. */
+const NUS = projects.length;
 
-function Lanes({ stop }: { stop: number }) {
-  return runs.map(({ line, first, last }, lane) => {
-    if (stop < first || stop > last) return null;
-    const shape = stop === first ? "lane-start" : stop === last ? "lane-end" : "";
-    return (
-      <span
-        key={line.id}
-        aria-hidden="true"
-        className={`lane ${shape}`}
-        style={{ ...vars({ "--i": lane }), background: line.color }}
-      />
-    );
-  });
+const linesAt = (stop: number): LineId[] =>
+  stop === NUS ? lines.map((line) => line.id) : projects[stop].lines;
+
+const trackAt = (id: LineId, stop: number) => {
+  const served = linesAt(stop);
+  return served.length > 1 && served.includes(id) ? sharedTrack[id] : ownTrack[id];
+};
+
+/** A line runs from its newest project down to NUS. */
+function lineRunsAt(id: LineId, stop: number) {
+  return projects.findIndex((project) => project.lines.includes(id)) <= stop;
 }
 
-function StopMark({ on }: { on: LineId[] }) {
-  const served = on.map(laneOf);
+const vars = (values: Record<string, number>) => values as CSSProperties;
+
+function bend(from: number, to: number) {
+  const slope = Math.abs(to - from);
+  const start = (BEND_HEIGHT - slope) / 2;
+  return `M${from} -1 V${start} L${to} ${start + slope} V${BEND_HEIGHT + 1}`;
+}
+
+function Rail({ stop }: { stop: number }) {
+  const running = lines.filter((line) => lineRunsAt(line.id, stop));
+  const served = linesAt(stop).map((id) => trackAt(id, stop));
   const from = Math.min(...served);
+
   return (
-    <span aria-hidden="true" className="stop-mark" style={vars({ "--from": from, "--span": Math.max(...served) - from })} />
+    <div aria-hidden="true">
+      {running.map((line) => {
+        const startsHere = !lineRunsAt(line.id, stop - 1);
+        const shape = stop === NUS ? "track-end" : startsHere ? "track-start" : "";
+        return (
+          <span
+            key={line.id}
+            className={`track ${shape}`}
+            style={{ ...vars({ "--x": trackAt(line.id, stop) }), background: line.color }}
+          />
+        );
+      })}
+      {stop < NUS && (
+        <svg viewBox={`0 0 ${RAIL_WIDTH} ${BEND_HEIGHT}`} className="track-bend">
+          {running.map((line) => (
+            <path key={line.id} d={bend(trackAt(line.id, stop), trackAt(line.id, stop + 1))} stroke={line.color} />
+          ))}
+        </svg>
+      )}
+      <span className="stop-mark" style={vars({ "--x": from, "--span": Math.max(...served) - from })} />
+    </div>
+  );
+}
+
+function LineNames({ on }: { on: LineId[] }) {
+  return (
+    <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-base font-bold">
+      {lines
+        .filter((line) => on.includes(line.id))
+        .map((line) => (
+          <li key={line.id} className="flex items-center gap-2">
+            <span aria-hidden="true" className="h-2 w-5 rounded-full" style={{ background: line.color }} />
+            {line.name}
+          </li>
+        ))}
+    </ul>
   );
 }
 
@@ -65,8 +111,7 @@ function ProjectStop({ project, stop }: { project: Project; stop: number }) {
   const { featured } = project;
   return (
     <li id={project.id} className="stop">
-      <Lanes stop={stop} />
-      <StopMark on={project.lines} />
+      <Rail stop={stop} />
 
       <article
         className={`grid gap-x-12 gap-y-7 pb-20 pt-5 md:pt-6 lg:pb-28 ${
@@ -84,6 +129,7 @@ function ProjectStop({ project, stop }: { project: Project; stop: number }) {
           <p className="mt-2 text-base text-ink-soft">
             {project.kind}, {project.date}
           </p>
+          <LineNames on={project.lines} />
           <p className="mt-4 max-w-[38rem] text-xl font-semibold leading-snug">{project.summary}</p>
           {!featured && <Details project={project} />}
         </div>
@@ -134,27 +180,33 @@ export function ProjectsSection() {
     <section id="projects" className="border-t border-rule pt-16 lg:pt-24">
       <div className="wrap">
         <h2 className="section-heading">Every stop so far</h2>
-        <p className="mt-4 text-xl text-ink-soft">Newest first. The coloured lines show what each project is built with.</p>
+        <p className="mt-4 text-xl text-ink-soft">Newest first. Ride the line back to where it started.</p>
 
         <div className="route mt-10 lg:mt-14">
-          <div aria-hidden="true" className="train-track">
-            <div className="scroll-train" />
+          <div aria-hidden="true" className="track-ahead">
+            <div>
+              <span />
+            </div>
           </div>
-          <ol>
-            {projects.map((project, index) => (
-              <ProjectStop key={project.id} project={project} stop={index} />
-            ))}
-            <li className="stop pb-20 pt-6 lg:pb-24">
-              <Lanes stop={projects.length} />
-              <StopMark on={lines.map((line) => line.id)} />
-              <p className="text-xl font-semibold leading-snug">
-                It all starts at NUS in 2024.{" "}
-                <a href="#education" className="text-link">
-                  See what I study
-                </a>
-              </p>
-            </li>
-          </ol>
+          <div className="relative">
+            <div aria-hidden="true" className="train-track">
+              <div className="scroll-train" />
+            </div>
+            <ol>
+              {projects.map((project, index) => (
+                <ProjectStop key={project.id} project={project} stop={index} />
+              ))}
+            </ol>
+          </div>
+          <div className="stop pb-20 pt-6 lg:pb-24">
+            <Rail stop={NUS} />
+            <p className="text-xl font-semibold leading-snug">
+              It all starts at NUS in 2024.{" "}
+              <a href="#education" className="text-link">
+                See what I study
+              </a>
+            </p>
+          </div>
         </div>
       </div>
     </section>

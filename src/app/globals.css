@@ -212,22 +212,22 @@ li {
   }
 }
 
-/* The lanes beside the project list */
+/* The rail beside the project list. --u is one rail unit, and --x a position in units. */
 
 .route {
-  --pitch: 0.8rem;
+  --u: 0.5px;
   --lane: 6px;
   --mark: 2.35rem;
-  --rail: calc(var(--pitch) * 4 + 1rem);
+  --rail: calc(126 * var(--u) + 0.75rem);
   position: relative;
 }
 
 @media (min-width: 48rem) {
   .route {
-    --pitch: 1.35rem;
+    --u: 1px;
     --lane: 10px;
     --mark: 3.1rem;
-    --rail: calc(var(--pitch) * 4 + 2.5rem);
+    --rail: calc(126 * var(--u) + 1.75rem);
   }
 }
 
@@ -236,74 +236,117 @@ li {
   padding-left: var(--rail);
 }
 
-.lane {
+.track {
   position: absolute;
-  left: calc(var(--pitch) * (var(--i) + 0.5));
   top: 0;
-  bottom: 0;
+  bottom: calc(56 * var(--u));
+  left: calc(var(--x) * var(--u) - var(--lane) / 2);
   width: var(--lane);
-  margin-left: calc(var(--lane) / -2);
 }
 
-.lane-start {
+.track-start {
   top: var(--mark);
 }
 
-.lane-end {
+.track-end {
   bottom: auto;
   height: var(--mark);
 }
 
-.stop-mark {
+.track-bend {
   position: absolute;
-  z-index: 2;
-  top: var(--mark);
-  left: calc(var(--pitch) * (var(--from) + 0.5));
-  width: calc(var(--pitch) * var(--span) + var(--lane) + 12px);
-  height: calc(var(--lane) + 12px);
-  margin-left: calc((var(--lane) + 12px) / -2);
-  transform: translateY(-50%);
+  bottom: 0;
+  left: 0;
+  width: calc(126 * var(--u));
+  height: calc(56 * var(--u));
+  overflow: visible;
+  fill: none;
+  stroke-width: var(--lane);
+  stroke-linejoin: round;
+}
+
+.track-bend path {
+  vector-effect: non-scaling-stroke;
+}
+
+.stop-mark {
+  --size: calc(var(--lane) + 14px);
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--mark) - var(--size) / 2);
+  left: calc(var(--x) * var(--u) - var(--size) / 2);
+  width: calc(var(--span) * var(--u) + var(--size));
+  height: var(--size);
   border: 4px solid var(--color-ink);
   border-radius: 99px;
   background: #fff;
 }
 
-/* A train that rides the JavaScript lane as you scroll. It is only a sticky box. */
+/* The train is a sticky box in the middle of the screen. The track ahead of it stays pale under
+   a sticky veil, so the lines light up as it passes. */
 .train-track {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   top: var(--mark);
-  bottom: 5rem;
-  left: calc(var(--pitch) * 1.5);
+  /* Reaches into the NUS stop, so that the train pulls up right at its station */
+  bottom: calc((var(--lane) + 14px) / 2 - var(--mark));
+  left: calc(48 * var(--u));
   width: 0;
 }
 
 .scroll-train {
+  --width: calc(var(--lane) + 8px);
   position: sticky;
   top: 50vh;
-  width: calc(var(--lane) + 6px);
-  height: 2.75rem;
-  margin-left: calc((var(--lane) + 6px) / -2);
-  border-radius: 5px;
-  background: var(--color-ink);
+  width: var(--width);
+  height: 3.5rem;
+  margin-left: calc(var(--width) / -2);
+  border-radius: 6px 6px 9px 9px;
+  background:
+    linear-gradient(#fff 0 0) 50% 0.5rem / calc(100% - 8px) 0.5rem no-repeat,
+    linear-gradient(#fff 0 0) 50% 1.4rem / calc(100% - 8px) 0.5rem no-repeat,
+    linear-gradient(var(--color-line-java) 0 0) 50% calc(100% - 0.4rem) / calc(100% - 8px) 0.35rem no-repeat,
+    var(--color-ink);
 }
 
-.scroll-train::before,
-.scroll-train::after {
-  content: "";
+.track-ahead {
   position: absolute;
-  inset-inline: 3px;
-  height: 0.5rem;
-  border-radius: 1.5px;
-  background: #fff;
+  z-index: 1;
+  inset: 0 auto 0 -0.5rem;
+  width: calc(126 * var(--u) + 0.75rem);
+  overflow: clip;
+  pointer-events: none;
 }
 
-.scroll-train::before {
-  top: 0.4rem;
+.track-ahead > div {
+  height: calc(100% + 60vh);
 }
 
-.scroll-train::after {
-  bottom: 0.4rem;
+.track-ahead span {
+  position: sticky;
+  top: calc(50vh + 1.75rem);
+  display: block;
+  height: 60vh;
+  background: rgb(255 255 255 / 0.76);
+}
+
+/* Stations wake up as the train reaches the middle of the screen */
+@supports (animation-timeline: view()) {
+  .stop-mark {
+    animation: arrive linear both;
+    animation-timeline: view();
+    animation-range: cover 40% cover 49%;
+  }
+}
+
+@keyframes arrive {
+  from {
+    border-color: #9aa3b0;
+    scale: 0.72;
+  }
+  70% {
+    scale: 1.18;
+  }
 }
 
 /* Campus roles */
@@ -337,7 +380,8 @@ li {
     transition: none !important;
   }
 
-  .scroll-train {
+  .scroll-train,
+  .track-ahead {
     display: none;
   }
 }
