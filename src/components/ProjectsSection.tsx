@@ -5,16 +5,19 @@ import { lines, projects, type LineId, type Project } from "@/data/projects";
 const vars = (values: Record<string, number>) => values as CSSProperties;
 const laneOf = (id: LineId) => lines.findIndex((line) => line.id === id);
 
-/** The first and last stop of each line. The JavaScript line runs on to the final stop, NUS. */
+/** The lines that run on past their oldest project to the final stop, NUS. */
+const fromNus: LineId[] = ["javascript", "python", "java"];
+
+/** The first and last stop of each line. */
 const runs = lines.map((line) => {
   const stops = projects.flatMap((project, index) => (project.lines.includes(line.id) ? [index] : []));
-  return { line, first: stops[0], last: line.id === "javascript" ? projects.length : stops[stops.length - 1] };
+  return { line, first: stops[0], last: fromNus.includes(line.id) ? projects.length : stops[stops.length - 1] };
 });
 
 function Lanes({ stop }: { stop: number }) {
   return runs.map(({ line, first, last }, lane) => {
     if (stop < first || stop > last) return null;
-    const shape = first === last ? "lane-only" : stop === first ? "lane-start" : stop === last ? "lane-end" : "";
+    const shape = stop === first ? "lane-start" : stop === last ? "lane-end" : "";
     return (
       <span
         key={line.id}
@@ -145,9 +148,9 @@ export function ProjectsSection() {
             ))}
             <li className="stop pb-20 pt-6 lg:pb-24">
               <Lanes stop={projects.length} />
-              <StopMark on={["javascript"]} />
+              <StopMark on={fromNus} />
               <p className="text-xl font-semibold leading-snug">
-                The line starts at NUS in 2024.{" "}
+                It all starts at NUS in 2024.{" "}
                 <a href="#education" className="text-link">
                   See what I study
                 </a>

@@ -21,65 +21,69 @@ interface MapLayout {
   nameSize: number;
   kindSize: number;
   paths: Record<LineId, string>;
+  /** NUS, where the lines begin. */
+  origin: StationSpot;
   stations: Record<string, StationSpot>;
   next: { path: string; spot: StationSpot };
 }
 
-const above = { dx: 0, dy: -52, anchor: "middle" } as const;
+const above = { dx: 0, dy: -42, anchor: "middle" } as const;
 const below = { dx: 0, dy: 40, anchor: "middle" } as const;
 const beside = { dx: 24, dy: -2, anchor: "start" } as const;
 
 /** Time runs left to right. */
 const wide: MapLayout = {
-  viewBox: "106 34 1084 424",
+  viewBox: "130 34 1060 424",
   nameSize: 20,
   kindSize: 16,
   paths: {
-    postgres: "M150 180 V210 L220 280 H780 L880 180",
-    javascript: "M150 180 H240 L310 110 H730 L800 180 H940 L1010 110 H1030",
-    python: "M420 390 H710 L880 220 V180",
-    java: "M490 195 H630",
+    postgres: "M290 180 H880",
+    javascript: "M150 285 V220 L190 180 H290 L360 110 H810 L880 180 L950 110 H1030",
+    python: "M150 285 V350 L190 390 H710 L880 220 V180",
+    java: "M150 285 H580",
   },
+  origin: { x: 150, y: 285, dx: 24, dy: 36, anchor: "start" },
   stations: {
-    snapmap: { x: 150, y: 180, ...above },
-    vittv: { x: 400, y: 110, ...above, dy: -42 },
-    "spam-message-detector": { x: 420, y: 390, ...below },
-    bznus: { x: 560, y: 195, ...below },
-    "deep-asteroids": { x: 660, y: 390, ...below },
-    threadnest: { x: 880, y: 180, ...above },
-    leetrick: { x: 1030, y: 110, ...above, dy: -42 },
+    snapmap: { x: 290, y: 180, ...below, dy: 42 },
+    vittv: { x: 440, y: 110, ...above },
+    "spam-message-detector": { x: 480, y: 390, ...below },
+    bznus: { x: 580, y: 285, ...below },
+    "deep-asteroids": { x: 680, y: 390, ...below },
+    threadnest: { x: 880, y: 180, dx: 32, dy: 8, anchor: "start" },
+    leetrick: { x: 1030, y: 110, ...above },
   },
   next: { path: "M1030 110 H1118", spot: { x: 1140, y: 110, ...below } },
 };
 
-/** Time runs top to bottom, for phones. */
+/** Time runs top to bottom along each line, for phones. */
 const tall: MapLayout = {
-  viewBox: "54 4 326 668",
+  viewBox: "54 0 326 684",
   nameSize: 17,
   kindSize: 14.5,
   paths: {
-    postgres: "M80 60 H125 L170 105 V400 L80 490",
-    javascript: "M80 60 V590",
-    python: "M230 205 V380 L120 490 H80",
-    java: "M230 118 V170",
+    postgres: "M80 165 H135 L170 200 V410 L80 500",
+    javascript: "M80 60 V600",
+    python: "M80 60 L105 85 H200 L225 110 V395 L120 500 H80",
+    java: "M80 60 H225 L250 85 V125",
   },
+  origin: { x: 80, y: 60, dx: -18, dy: -42, anchor: "start" },
   stations: {
-    snapmap: { x: 80, y: 60, dx: -18, dy: -42, anchor: "start" },
-    vittv: { x: 80, y: 180, dx: 20, dy: -2, anchor: "start" },
-    bznus: { x: 230, y: 144, ...beside },
-    "spam-message-detector": { x: 230, y: 225, ...beside, nameLines: ["Spam Message", "Detector"] },
-    "deep-asteroids": { x: 230, y: 325, ...beside },
-    threadnest: { x: 80, y: 490, dx: 26, dy: 32, anchor: "start" },
-    leetrick: { x: 80, y: 580, ...beside },
+    snapmap: { x: 80, y: 165, dx: 20, dy: -41, anchor: "start" },
+    vittv: { x: 80, y: 255, dx: 20, dy: -2, anchor: "start" },
+    bznus: { x: 250, y: 125, ...beside },
+    "spam-message-detector": { x: 225, y: 235, ...beside, nameLines: ["Spam Message", "Detector"] },
+    "deep-asteroids": { x: 225, y: 335, ...beside },
+    threadnest: { x: 80, y: 500, dx: 26, dy: 32, anchor: "start" },
+    leetrick: { x: 80, y: 590, ...beside },
   },
-  next: { path: "M80 580 V625", spot: { x: 80, y: 650, ...beside } },
+  next: { path: "M80 590 V635", spot: { x: 80, y: 660, ...beside } },
 };
 
 /** Oldest first, so that keyboard focus follows the map. */
 const stops = [...projects].reverse();
 
 function MapDrawing({ layout, active, className }: { layout: MapLayout; active: LineId | null; className: string }) {
-  const { next } = layout;
+  const { origin, next } = layout;
   const label = (spot: StationSpot, name: string, kind: string) => (
     <text x={spot.x + spot.dx} y={spot.y + spot.dy} textAnchor={spot.anchor}>
       <tspan className="station-name" fontSize={layout.nameSize}>
@@ -116,6 +120,12 @@ function MapDrawing({ layout, active, className }: { layout: MapLayout; active: 
         <rect x={-19} y={-9} width={38} height={18} rx={5} />
         <path d="M-9 -5 V5 M9 -5 V5" stroke="#fff" strokeWidth={6} />
       </g>
+
+      <a href="#education" className={`station ${active === "postgres" ? "is-dimmed" : ""}`} aria-label="NUS, where I study">
+        <circle cx={origin.x} cy={origin.y} r={24} fill="transparent" />
+        <circle cx={origin.x} cy={origin.y} r={17} className="station-mark" />
+        {label(origin, "NUS", "Where I study")}
+      </a>
 
       {stops.map((project) => {
         const spot = layout.stations[project.id];
