@@ -1,24 +1,27 @@
+import Image from "next/image";
 import { courses, degree, hallYears, roles } from "@/data/profile";
-import { StudentPass } from "./StudentPass";
-
-/** The degree runs from August of its first year to May of its last. */
-function degreeProgress() {
-  const start = Date.UTC(degree.from, 7);
-  const end = Date.UTC(degree.to, 4, 31);
-  return Math.min(1, Math.max(0, (Date.now() - start) / (end - start)));
-}
+import { DegreePipeline } from "./DegreePipeline";
 
 export function EducationSection() {
   return (
     <section id="education" className="wrap grid gap-16 py-16 lg:grid-cols-2 lg:gap-20 lg:py-28">
       <div>
         <h2 className="section-heading">Computer Science at NUS</h2>
-        <StudentPass progress={degreeProgress()} />
+        <div className="mt-7 flex items-center gap-4">
+          <span className="shrink-0 rounded-md bg-white px-2.5 py-2">
+            <Image src="/nus-logo.png" alt="" width={299} height={168} className="h-auto w-16" />
+          </span>
+          <p className="leading-snug">
+            <span className="block font-bold">{degree.title}</span>
+            <span className="text-ink-soft">{degree.school}</span>
+          </p>
+        </div>
+        <DegreePipeline />
         <p className="mt-8 max-w-[36rem]">
           I specialise in artificial intelligence and machine learning, with coursework across algorithms, systems,
           networks and software engineering.
         </p>
-        <h3 className="mt-9 text-2xl font-extrabold tracking-tight">Relevant coursework</h3>
+        <h3 className="mt-9 text-2xl font-bold tracking-tight">Relevant coursework</h3>
         <ul className="mt-3 grid gap-x-8 sm:grid-cols-2">
           {courses.map((course) => (
             <li key={course} className="border-b border-rule py-2.5">

@@ -44,7 +44,7 @@ export const courses = [
   "AI and Machine Learning",
 ];
 
-/** The columns of the hall timetable */
+/** The columns of the chart of hall roles */
 export const hallYears = ["2024/25", "2025/26", "2026/27"];
 
 export const roles = [

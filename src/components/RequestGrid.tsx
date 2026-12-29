@@ -39,12 +39,12 @@ export function RequestGrid() {
           >
             <defs>
               <pattern id={`dots-${shape.id}`} width="1" height="1" patternUnits="userSpaceOnUse">
-                <circle cx="0.5" cy="0.5" r="0.38" fill="#22c971" />
+                <circle cx="0.5" cy="0.5" r="0.38" fill="var(--color-line-python)" />
               </pattern>
             </defs>
             <rect width={shape.columns} height={shape.rows} fill={`url(#dots-${shape.id})`} />
-            <rect x={x} y={y} width="1" height="1" fill="var(--color-ink)" />
-            <circle cx={x + 0.5} cy={y + 0.5} r="0.5" fill="#ff5a3c" />
+            <rect x={x} y={y} width="1" height="1" fill="var(--color-panel)" />
+            <circle cx={x + 0.5} cy={y + 0.5} r="0.5" fill="var(--color-line-javascript)" />
             {isFound && <circle cx={x + 0.5} cy={y + 0.5} r="3" className="request-ring" />}
           </svg>
         );

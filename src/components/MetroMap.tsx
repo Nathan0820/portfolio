@@ -41,8 +41,8 @@ const above = (x: number, y: number) => ({ x, y: y - 40, anchor: "middle" }) as 
 const wide: MapLayout = {
   width: 1152,
   height: 340,
-  nameSize: 20,
-  kindSize: 16,
+  nameSize: 17.5,
+  kindSize: 15,
   paths: {
     postgres: "M80 135 H340 L405 70 H750 L815 135 H870",
     javascript: "M80 150 H1000",
@@ -73,8 +73,8 @@ const wide: MapLayout = {
 const tall: MapLayout = {
   width: 342,
   height: 785,
-  nameSize: 16,
-  kindSize: 14.5,
+  nameSize: 15,
+  kindSize: 13.5,
   paths: {
     postgres: "M73 60 V210 L56 227 V553 L73 570 V590",
     javascript: "M88 60 V670",
@@ -204,7 +204,7 @@ function MapDrawing({ layout, active, isTouched, className, onPreview }: MapDraw
             y={zone.y}
             width={zone.width}
             height={zone.height}
-            fill={index % 2 === 0 ? "var(--color-platform)" : "#fff"}
+            fill={index % 2 === 0 ? "var(--color-panel)" : "none"}
           />
           <text x={zone.x + 12} y={zone.y + 24} className="zone-label" fontSize={layout.kindSize}>
             {zone.label}
@@ -236,7 +236,7 @@ function MapDrawing({ layout, active, isTouched, className, onPreview }: MapDraw
           style={{ offsetPath: `path("${layout.paths[line.id]}")` }}
         >
           <rect x={-19} y={-9} width={38} height={18} rx={5} />
-          <path d="M-9 -5 V5 M9 -5 V5" stroke="#fff" strokeWidth={6} />
+          <path d="M-9 -5 V5 M9 -5 V5" stroke="var(--color-base-dark)" strokeWidth={6} />
         </g>
       ))}
 
