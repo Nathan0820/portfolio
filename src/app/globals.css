@@ -133,7 +133,7 @@ li {
 
 .map-line {
   fill: none;
-  stroke-width: 12;
+  stroke-width: 11;
   stroke-linejoin: round;
   stroke-linecap: round;
   transition: opacity 200ms ease-out;
@@ -175,8 +175,13 @@ li {
   font-weight: 800;
 }
 
-.station-kind {
+.station-kind,
+.zone-label {
   fill: var(--color-ink-soft);
+}
+
+.zone-label {
+  font-weight: 700;
 }
 
 .map-line.is-dimmed {
@@ -191,7 +196,7 @@ li {
   fill: var(--color-ink);
   offset-rotate: auto;
   /* Parks between ThreadNest and Leetrick on both maps. */
-  offset-distance: 89%;
+  offset-distance: 93.5%;
   animation: ride 5s 1.1s cubic-bezier(0.45, 0, 0.2, 1) backwards;
 }
 

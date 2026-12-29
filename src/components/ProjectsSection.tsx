@@ -5,14 +5,12 @@ import { lines, projects, type LineId, type Project } from "@/data/projects";
 const vars = (values: Record<string, number>) => values as CSSProperties;
 const laneOf = (id: LineId) => lines.findIndex((line) => line.id === id);
 
-/** The lines that run on past their oldest project to the final stop, NUS. */
-const fromNus: LineId[] = ["javascript", "python", "java"];
-
-/** The first and last stop of each line. */
-const runs = lines.map((line) => {
-  const stops = projects.flatMap((project, index) => (project.lines.includes(line.id) ? [index] : []));
-  return { line, first: stops[0], last: fromNus.includes(line.id) ? projects.length : stops[stops.length - 1] };
-});
+/** Every line runs from its newest project down to the final stop, NUS. */
+const runs = lines.map((line) => ({
+  line,
+  first: projects.findIndex((project) => project.lines.includes(line.id)),
+  last: projects.length,
+}));
 
 function Lanes({ stop }: { stop: number }) {
   return runs.map(({ line, first, last }, lane) => {
@@ -148,7 +146,7 @@ export function ProjectsSection() {
             ))}
             <li className="stop pb-20 pt-6 lg:pb-24">
               <Lanes stop={projects.length} />
-              <StopMark on={fromNus} />
+              <StopMark on={lines.map((line) => line.id)} />
               <p className="text-xl font-semibold leading-snug">
                 It all starts at NUS in 2024.{" "}
                 <a href="#education" className="text-link">

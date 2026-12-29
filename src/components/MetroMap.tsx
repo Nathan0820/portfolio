@@ -3,107 +3,178 @@
 import { useState } from "react";
 import { lines, projects, type LineId } from "@/data/projects";
 
-type Anchor = "start" | "middle";
-
-interface StationSpot {
+interface Station {
   x: number;
   y: number;
-  /** Where the name goes, relative to the station. */
-  dx: number;
-  dy: number;
-  anchor: Anchor;
+  /** How far an interchange reaches, right or down, to cover all of its lines. */
+  spanX?: number;
+  spanY?: number;
+  label: { x: number; y: number; anchor: "start" | "middle" | "end" };
   /** Breaks a long name over several lines. */
   nameLines?: string[];
 }
 
 interface MapLayout {
-  viewBox: string;
+  width: number;
+  height: number;
   nameSize: number;
   kindSize: number;
   paths: Record<LineId, string>;
-  /** NUS, where the lines begin. */
-  origin: StationSpot;
-  stations: Record<string, StationSpot>;
-  next: { path: string; spot: StationSpot };
+  zones: { label: string; x: number; y: number; width: number; height: number }[];
+  nus: Station;
+  stations: Record<string, Station>;
+  next: Station & { path: string };
 }
 
-const above = { dx: 0, dy: -42, anchor: "middle" } as const;
-const below = { dx: 0, dy: 40, anchor: "middle" } as const;
-const beside = { dx: 24, dy: -2, anchor: "start" } as const;
+/*
+ * The rules of the map:
+ * - Time runs one way, and every project sits in the zone of its year.
+ * - The lines keep the order of `lines` and never cross.
+ * - The JavaScript line is the straight trunk. Another line only joins it at a project that uses both.
+ */
+
+const above = (x: number, y: number) => ({ x, y: y - 40, anchor: "middle" }) as const;
 
 /** Time runs left to right. */
 const wide: MapLayout = {
-  viewBox: "130 34 1060 424",
+  width: 1152,
+  height: 340,
   nameSize: 20,
   kindSize: 16,
   paths: {
-    postgres: "M290 180 H880",
-    javascript: "M150 285 V220 L190 180 H290 L360 110 H810 L880 180 L950 110 H1030",
-    python: "M150 285 V350 L190 390 H710 L880 220 V180",
-    java: "M150 285 H580",
+    postgres: "M80 135 H340 L405 70 H750 L815 135 H870",
+    javascript: "M80 150 H1000",
+    python: "M80 165 H140 L197 222 H788 L845 165 H870",
+    java: "M80 180 H125 L239 294 H630",
   },
-  origin: { x: 150, y: 285, dx: 24, dy: 36, anchor: "start" },
+  zones: [
+    { label: "2024", x: 0, y: 0, width: 180, height: 340 },
+    { label: "2025", x: 180, y: 0, width: 220, height: 340 },
+    { label: "2026", x: 400, y: 0, width: 662, height: 340 },
+    { label: "Next", x: 1062, y: 0, width: 90, height: 340 },
+  ],
+  nus: { x: 80, y: 135, spanY: 45, label: above(80, 128) },
   stations: {
-    snapmap: { x: 290, y: 180, ...below, dy: 42 },
-    vittv: { x: 440, y: 110, ...above },
-    "spam-message-detector": { x: 480, y: 390, ...below },
-    bznus: { x: 580, y: 285, ...below },
-    "deep-asteroids": { x: 680, y: 390, ...below },
-    threadnest: { x: 880, y: 180, dx: 32, dy: 8, anchor: "start" },
-    leetrick: { x: 1030, y: 110, ...above },
+    snapmap: { x: 290, y: 135, spanY: 15, label: above(290, 128) },
+    vittv: { x: 450, y: 150, label: above(450, 150) },
+    "spam-message-detector": { x: 515, y: 222, label: above(515, 222) },
+    bznus: { x: 630, y: 294, label: above(630, 294) },
+    "deep-asteroids": { x: 712, y: 222, label: above(712, 222) },
+    threadnest: { x: 870, y: 135, spanY: 30, label: above(870, 128) },
+    leetrick: { x: 1000, y: 150, label: above(1000, 150) },
   },
-  next: { path: "M1030 110 H1118", spot: { x: 1140, y: 110, ...below } },
+  next: { x: 1107, y: 150, path: "M1000 150 H1088", label: { x: 1107, y: 192, anchor: "middle" } },
 };
 
-/** Time runs top to bottom along each line, for phones. */
+/** Time runs top to bottom, for phones. */
 const tall: MapLayout = {
-  viewBox: "54 0 326 684",
-  nameSize: 17,
+  width: 342,
+  height: 785,
+  nameSize: 16,
   kindSize: 14.5,
   paths: {
-    postgres: "M80 165 H135 L170 200 V410 L80 500",
-    javascript: "M80 60 V600",
-    python: "M80 60 L105 85 H200 L225 110 V395 L120 500 H80",
-    java: "M80 60 H225 L250 85 V125",
+    postgres: "M73 60 V210 L56 227 V553 L73 570 V590",
+    javascript: "M88 60 V670",
+    python: "M103 60 V100 L113 110 H176 L186 120 V545 L176 555 H113 L103 565 V590",
+    java: "M118 60 V82 L130 94 H312 L324 106 V410",
   },
-  origin: { x: 80, y: 60, dx: -18, dy: -42, anchor: "start" },
+  zones: [
+    { label: "2024", x: 0, y: 0, width: 342, height: 135 },
+    { label: "2025", x: 0, y: 135, width: 342, height: 115 },
+    { label: "2026", x: 0, y: 250, width: 342, height: 455 },
+    { label: "Next", x: 0, y: 705, width: 342, height: 80 },
+  ],
+  nus: { x: 73, y: 60, spanX: 45, label: { x: 144, y: 54, anchor: "start" } },
   stations: {
-    snapmap: { x: 80, y: 165, dx: 20, dy: -41, anchor: "start" },
-    vittv: { x: 80, y: 255, dx: 20, dy: -2, anchor: "start" },
-    bznus: { x: 250, y: 125, ...beside },
-    "spam-message-detector": { x: 225, y: 235, ...beside, nameLines: ["Spam Message", "Detector"] },
-    "deep-asteroids": { x: 225, y: 335, ...beside },
-    threadnest: { x: 80, y: 500, dx: 26, dy: 32, anchor: "start" },
-    leetrick: { x: 80, y: 590, ...beside },
+    snapmap: { x: 73, y: 190, spanX: 15, label: { x: 107, y: 187, anchor: "start" } },
+    vittv: { x: 88, y: 290, label: { x: 107, y: 287, anchor: "start" } },
+    "spam-message-detector": {
+      x: 186,
+      y: 345,
+      label: { x: 205, y: 335, anchor: "start" },
+      nameLines: ["Spam Message", "Detector"],
+    },
+    bznus: { x: 324, y: 410, label: { x: 304, y: 407, anchor: "end" } },
+    "deep-asteroids": { x: 186, y: 490, label: { x: 205, y: 487, anchor: "start" } },
+    threadnest: { x: 73, y: 590, spanX: 30, label: { x: 128, y: 594, anchor: "start" } },
+    leetrick: { x: 88, y: 670, label: { x: 107, y: 667, anchor: "start" } },
   },
-  next: { path: "M80 590 V635", spot: { x: 80, y: 660, ...beside } },
+  next: { x: 88, y: 745, path: "M88 670 V726", label: { x: 107, y: 742, anchor: "start" } },
 };
 
 /** Oldest first, so that keyboard focus follows the map. */
 const stops = [...projects].reverse();
 
-function MapDrawing({ layout, active, className }: { layout: MapLayout; active: LineId | null; className: string }) {
-  const { origin, next } = layout;
-  const label = (spot: StationSpot, name: string, kind: string) => (
-    <text x={spot.x + spot.dx} y={spot.y + spot.dy} textAnchor={spot.anchor}>
-      <tspan className="station-name" fontSize={layout.nameSize}>
-        {(spot.nameLines ?? [name]).map((part, index) => (
-          <tspan key={part} x={spot.x + spot.dx} dy={index === 0 ? 0 : "1.1em"}>
-            {part}
-          </tspan>
-        ))}
-      </tspan>
-      <tspan className="station-kind" fontSize={layout.kindSize} x={spot.x + spot.dx} dy="1.25em">
-        {kind}
-      </tspan>
-    </text>
-  );
+const RADIUS = 11.5;
+
+interface StationLinkProps {
+  station: Station;
+  layout: MapLayout;
+  href: string;
+  name: string;
+  kind: string;
+  isDimmed: boolean;
+  isPlanned?: boolean;
+}
+
+function StationLink({ station, layout, href, name, kind, isDimmed, isPlanned }: StationLinkProps) {
+  const { x, y, spanX = 0, spanY = 0, label } = station;
+  const box = (radius: number) => ({
+    x: x - radius,
+    y: y - radius,
+    width: spanX + radius * 2,
+    height: spanY + radius * 2,
+    rx: radius,
+  });
 
   return (
-    <svg viewBox={layout.viewBox} className={className} role="group" aria-label="Map of my projects">
+    <a href={href} className={`station ${isDimmed ? "is-dimmed" : ""}`} aria-label={`${name}, ${kind}`}>
+      <rect {...box(24)} fill="transparent" />
+      <rect {...box(RADIUS)} className="station-mark" strokeDasharray={isPlanned ? "5 4.03" : undefined} />
+      <text x={label.x} y={label.y} textAnchor={label.anchor}>
+        <tspan className="station-name" fontSize={layout.nameSize}>
+          {(station.nameLines ?? [name]).map((part, index) => (
+            <tspan key={part} x={label.x} dy={index === 0 ? 0 : "1.1em"}>
+              {part}
+            </tspan>
+          ))}
+        </tspan>
+        <tspan className="station-kind" fontSize={layout.kindSize} x={label.x} dy="1.25em">
+          {kind}
+        </tspan>
+      </text>
+    </a>
+  );
+}
+
+function MapDrawing({ layout, active, className }: { layout: MapLayout; active: LineId | null; className: string }) {
+  const isOff = (id: LineId) => active !== null && active !== id;
+
+  return (
+    <svg
+      viewBox={`0 0 ${layout.width} ${layout.height}`}
+      className={className}
+      role="group"
+      aria-label="Map of my projects, from 2024 to today"
+    >
+      {layout.zones.map((zone, index) => (
+        <g key={zone.label}>
+          <rect
+            x={zone.x}
+            y={zone.y}
+            width={zone.width}
+            height={zone.height}
+            fill={index % 2 === 0 ? "var(--color-platform)" : "#fff"}
+          />
+          <text x={zone.x + 12} y={zone.y + 24} className="zone-label" fontSize={layout.kindSize}>
+            {zone.label}
+          </text>
+        </g>
+      ))}
+
       <path
-        d={next.path}
-        className={`map-line map-next ${active && active !== "javascript" ? "is-dimmed" : ""}`}
+        d={layout.next.path}
+        className={`map-line map-next ${isOff("javascript") ? "is-dimmed" : ""}`}
         stroke="var(--color-line-javascript)"
       />
       {lines.map((line) => (
@@ -112,7 +183,7 @@ function MapDrawing({ layout, active, className }: { layout: MapLayout; active: 
           d={layout.paths[line.id]}
           pathLength={1}
           stroke={line.color}
-          className={`map-line map-line-draw ${active && active !== line.id ? "is-dimmed" : ""}`}
+          className={`map-line map-line-draw ${isOff(line.id) ? "is-dimmed" : ""}`}
         />
       ))}
 
@@ -121,35 +192,34 @@ function MapDrawing({ layout, active, className }: { layout: MapLayout; active: 
         <path d="M-9 -5 V5 M9 -5 V5" stroke="#fff" strokeWidth={6} />
       </g>
 
-      <a href="#education" className={`station ${active === "postgres" ? "is-dimmed" : ""}`} aria-label="NUS, where I study">
-        <circle cx={origin.x} cy={origin.y} r={24} fill="transparent" />
-        <circle cx={origin.x} cy={origin.y} r={17} className="station-mark" />
-        {label(origin, "NUS", "Where I study")}
-      </a>
-
-      {stops.map((project) => {
-        const spot = layout.stations[project.id];
-        const isInterchange = project.lines.length > 1;
-        const isDimmed = active !== null && !project.lines.includes(active);
-        return (
-          <a
-            key={project.id}
-            href={`#${project.id}`}
-            className={`station ${isDimmed ? "is-dimmed" : ""}`}
-            aria-label={`${project.title}, ${project.kind}`}
-          >
-            <circle cx={spot.x} cy={spot.y} r={24} fill="transparent" />
-            <circle cx={spot.x} cy={spot.y} r={isInterchange ? 17 : 11} className="station-mark" />
-            {label(spot, project.title, project.kind)}
-          </a>
-        );
-      })}
-
-      <a href="#contact" className={`station ${active ? "is-dimmed" : ""}`} aria-label="Next stop: your team? Contact me">
-        <circle cx={next.spot.x} cy={next.spot.y} r={24} fill="transparent" />
-        <circle cx={next.spot.x} cy={next.spot.y} r={11} className="station-mark" strokeDasharray="5 3.64" />
-        {label(next.spot, "Next stop", "Your team?")}
-      </a>
+      <StationLink
+        layout={layout}
+        station={layout.nus}
+        href="#education"
+        name="NUS"
+        kind="Where I study"
+        isDimmed={false}
+      />
+      {stops.map((project) => (
+        <StationLink
+          key={project.id}
+          layout={layout}
+          station={layout.stations[project.id]}
+          href={`#${project.id}`}
+          name={project.title}
+          kind={project.kind}
+          isDimmed={active !== null && !project.lines.includes(active)}
+        />
+      ))}
+      <StationLink
+        layout={layout}
+        station={layout.next}
+        href="#contact"
+        name="Next stop"
+        kind="Your team?"
+        isDimmed={isOff("javascript")}
+        isPlanned
+      />
     </svg>
   );
 }
@@ -160,15 +230,16 @@ export function MetroMap() {
   const active = hovered ?? pinned;
 
   return (
-    <div className="relative mt-10 lg:mt-8">
+    <div className="mt-10">
       <MapDrawing layout={wide} active={active} className="hidden w-full lg:block" />
       <MapDrawing layout={tall} active={active} className="mx-auto w-full max-w-md lg:hidden" />
 
-      <div className="mt-8 lg:absolute lg:bottom-0 lg:right-0 lg:mt-0 lg:w-68">
-        <p className="text-base leading-snug text-ink-soft">
-          Each line is a technology and each stop is a project. Where lines meet, the project uses them all.
+      <div className="mt-6 lg:mt-5 lg:flex lg:items-start lg:justify-between lg:gap-10">
+        <p className="max-w-[30rem] text-base leading-snug text-ink-soft">
+          Each line is a technology and each stop is a project, in the order I built them. Where lines meet, the
+          project uses them all.
         </p>
-        <div role="group" aria-label="Highlight a line on the map" className="mt-3 flex flex-wrap gap-x-5 lg:block">
+        <div role="group" aria-label="Highlight a line on the map" className="mt-3 flex flex-wrap gap-x-6 lg:-mt-2 lg:shrink-0 lg:flex-nowrap">
           {lines.map((line) => (
             <button
               key={line.id}
@@ -177,9 +248,9 @@ export function MetroMap() {
               onClick={() => setPinned(pinned === line.id ? null : line.id)}
               onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(line.id)}
               onPointerLeave={() => setHovered(null)}
-              className="group flex min-h-11 cursor-pointer items-center gap-3 text-base font-bold lg:min-h-8"
+              className="group flex min-h-11 cursor-pointer items-center gap-2.5 text-base font-bold"
             >
-              <span aria-hidden="true" className="h-2.5 w-8 rounded-full" style={{ background: line.color }} />
+              <span aria-hidden="true" className="h-2.5 w-7 rounded-full" style={{ background: line.color }} />
               <span className="decoration-2 underline-offset-4 group-hover:underline group-aria-pressed:underline">
                 {line.name}
               </span>
