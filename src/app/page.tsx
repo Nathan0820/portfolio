@@ -5,6 +5,9 @@ import { Hero } from "@/components/Hero";
 import { ProjectsSection } from "@/components/ProjectsSection";
 import { SiteHeader } from "@/components/SiteHeader";
 
+/** Rebuilt once a day, so that the degree progress and the year stay right. */
+export const revalidate = 86400;
+
 export default function Home() {
   return (
     <>

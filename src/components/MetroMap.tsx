@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { lines, projects, type LineId } from "@/data/projects";
 
@@ -115,9 +116,10 @@ interface StationLinkProps {
   kind: string;
   isDimmed: boolean;
   isPlanned?: boolean;
+  onPreview?: (isShown: boolean) => void;
 }
 
-function StationLink({ station, layout, href, name, kind, isDimmed, isPlanned }: StationLinkProps) {
+function StationLink({ station, layout, href, name, kind, isDimmed, isPlanned, onPreview }: StationLinkProps) {
   const { x, y, spanX = 0, spanY = 0, label } = station;
   const box = (radius: number) => ({
     x: x - radius,
@@ -128,7 +130,16 @@ function StationLink({ station, layout, href, name, kind, isDimmed, isPlanned }:
   });
 
   return (
-    <a href={href} className={`station ${isDimmed ? "is-dimmed" : ""}`} aria-label={`${name}, ${kind}`}>
+    <a
+      href={href}
+      className={`station ${isDimmed ? "is-dimmed" : ""}`}
+      aria-label={`${name}, ${kind}`}
+      onPointerEnter={(event) => event.pointerType === "mouse" && onPreview?.(true)}
+      onPointerLeave={() => onPreview?.(false)}
+      onFocus={(event) => event.currentTarget.matches(":focus-visible") && onPreview?.(true)}
+      onBlur={() => onPreview?.(false)}
+      onKeyDown={(event) => event.key === "Escape" && onPreview?.(false)}
+    >
       <rect {...box(24)} fill="transparent" />
       <rect {...box(RADIUS)} className="station-mark" strokeDasharray={isPlanned ? "5 4.03" : undefined} />
       <text x={label.x} y={label.y} textAnchor={label.anchor}>
@@ -147,7 +158,16 @@ function StationLink({ station, layout, href, name, kind, isDimmed, isPlanned }:
   );
 }
 
-function MapDrawing({ layout, active, className }: { layout: MapLayout; active: LineId | null; className: string }) {
+interface MapDrawingProps {
+  layout: MapLayout;
+  active: LineId | null;
+  /** Whether a line has been picked yet. Until then, every train makes its first run. */
+  isTouched: boolean;
+  className: string;
+  onPreview?: (id: string | null) => void;
+}
+
+function MapDrawing({ layout, active, isTouched, className, onPreview }: MapDrawingProps) {
   const isOff = (id: LineId) => active !== null && active !== id;
 
   return (
@@ -187,10 +207,18 @@ function MapDrawing({ layout, active, className }: { layout: MapLayout; active: 
         />
       ))}
 
-      <g className="train" style={{ offsetPath: `path("${layout.paths.javascript}")` }}>
-        <rect x={-19} y={-9} width={38} height={18} rx={5} />
-        <path d="M-9 -5 V5 M9 -5 V5" stroke="#fff" strokeWidth={6} />
-      </g>
+      {lines.map((line) => (
+        <g
+          key={line.id}
+          className={`train ${line.id === "javascript" ? "" : "is-visiting"} ${
+            active === line.id ? "is-running" : isTouched ? "is-settled" : ""
+          }`}
+          style={{ offsetPath: `path("${layout.paths[line.id]}")` }}
+        >
+          <rect x={-19} y={-9} width={38} height={18} rx={5} />
+          <path d="M-9 -5 V5 M9 -5 V5" stroke="#fff" strokeWidth={6} />
+        </g>
+      ))}
 
       <StationLink
         layout={layout}
@@ -209,6 +237,7 @@ function MapDrawing({ layout, active, className }: { layout: MapLayout; active: 
           name={project.title}
           kind={project.kind}
           isDimmed={active !== null && !project.lines.includes(active)}
+          onPreview={(isShown) => onPreview?.(isShown ? project.id : null)}
         />
       ))}
       <StationLink
@@ -224,15 +253,50 @@ function MapDrawing({ layout, active, className }: { layout: MapLayout; active: 
   );
 }
 
+/** Screenshots that pop up beside a station. They only repeat what the project list shows. */
+function Previews({ shown }: { shown: string | null }) {
+  return (
+    <div aria-hidden="true" className="max-lg:hidden">
+      {stops.map((project) => {
+        const { x, y, spanY = 0 } = wide.stations[project.id];
+        const isAbove = y > wide.height / 2;
+        return (
+          <div
+            key={project.id}
+            className={`preview ${isAbove ? "is-above" : ""} ${shown === project.id ? "is-shown" : ""}`}
+            style={{
+              left: `${(x / wide.width) * 100}%`,
+              top: `${((isAbove ? y - 74 : y + spanY + 26) / wide.height) * 100}%`,
+            }}
+          >
+            <Image src={project.image.src} alt="" width={project.image.width} height={project.image.height} sizes="17rem" />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export function MetroMap() {
   const [pinned, setPinned] = useState<LineId | null>(null);
   const [hovered, setHovered] = useState<LineId | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [isTouched, setIsTouched] = useState(false);
   const active = hovered ?? pinned;
 
   return (
     <div className="mt-10">
-      <MapDrawing layout={wide} active={active} className="hidden w-full lg:block" />
-      <MapDrawing layout={tall} active={active} className="mx-auto w-full max-w-md lg:hidden" />
+      <div className="relative">
+        <MapDrawing
+          layout={wide}
+          active={active}
+          isTouched={isTouched}
+          className="hidden w-full lg:block"
+          onPreview={setPreview}
+        />
+        <MapDrawing layout={tall} active={active} isTouched={isTouched} className="mx-auto w-full max-w-md lg:hidden" />
+        <Previews shown={preview} />
+      </div>
 
       <div className="mt-6 lg:mt-5 lg:flex lg:items-start lg:justify-between lg:gap-10">
         <p className="max-w-[30rem] text-base leading-snug text-ink-soft">
@@ -245,8 +309,15 @@ export function MetroMap() {
               key={line.id}
               type="button"
               aria-pressed={pinned === line.id}
-              onClick={() => setPinned(pinned === line.id ? null : line.id)}
-              onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(line.id)}
+              onClick={() => {
+                setPinned(pinned === line.id ? null : line.id);
+                setIsTouched(true);
+              }}
+              onPointerEnter={(event) => {
+                if (event.pointerType !== "mouse") return;
+                setHovered(line.id);
+                setIsTouched(true);
+              }}
               onPointerLeave={() => setHovered(null)}
               className="group flex min-h-11 cursor-pointer items-center gap-2.5 text-base font-bold"
             >

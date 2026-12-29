@@ -1,19 +1,20 @@
-import Image from "next/image";
-import { courses, roles } from "@/data/profile";
+import { courses, degree, hallYears, roles } from "@/data/profile";
+import { StudentPass } from "./StudentPass";
+
+/** The degree runs from August of its first year to August of its last. */
+function degreeProgress() {
+  const start = Date.UTC(degree.from, 7);
+  const end = Date.UTC(degree.to, 7);
+  return Math.min(1, Math.max(0, (Date.now() - start) / (end - start)));
+}
 
 export function EducationSection() {
   return (
     <section id="education" className="wrap grid gap-16 py-16 lg:grid-cols-2 lg:gap-20 lg:py-28">
       <div>
         <h2 className="section-heading">Computer Science at NUS</h2>
-        <div className="mt-7 flex items-center gap-5">
-          <Image src="/nus-logo.png" alt="" width={299} height={168} className="h-auto w-24" />
-          <p className="leading-snug">
-            <span className="block font-bold">Bachelor of Computing in Computer Science</span>
-            <span className="text-ink-soft">National University of Singapore, 2024 to 2028</span>
-          </p>
-        </div>
-        <p className="mt-7 max-w-[36rem]">
+        <StudentPass progress={degreeProgress()} />
+        <p className="mt-8 max-w-[36rem]">
           I specialise in artificial intelligence and machine learning, with coursework across algorithms, systems,
           databases and software engineering.
         </p>
@@ -32,13 +33,29 @@ export function EducationSection() {
         <p className="mt-7 max-w-[36rem]">
           Outside class I build things with my hall, from web tools to stage sets.
         </p>
-        <div className="mt-6 border-t border-rule">
+        <div aria-hidden="true" className="role-row mt-8 pb-2 text-base font-bold text-ink-soft">
+          <span />
+          <span className="role-years">
+            {hallYears.map((year) => (
+              <span key={year}>{year}</span>
+            ))}
+          </span>
+        </div>
+        <div className="border-t border-rule">
           {roles.map((role, index) => (
-            <details key={role.title} className="role border-b border-rule" open={index === 0}>
-              <summary className="flex items-center justify-between gap-4 py-4">
-                <span>
-                  <span className="block text-xl font-bold leading-snug">{role.title}</span>
-                  <span className="text-base text-ink-soft">{role.years}</span>
+            <details key={role.title} name="role" className="role border-b border-rule" open={index === 0}>
+              <summary className="role-row py-4">
+                <span className="text-xl font-bold leading-snug">
+                  {role.title}
+                  <span className="sr-only">, {role.years.join(" and ")}</span>
+                </span>
+                <span aria-hidden="true" className="role-years">
+                  <span
+                    className="role-run"
+                    style={{
+                      gridColumn: `${hallYears.indexOf(role.years[0]) + 1} / span ${role.years.length}`,
+                    }}
+                  />
                 </span>
                 <svg aria-hidden="true" viewBox="0 0 20 20" className="role-toggle size-5 shrink-0">
                   <path d="M10 2v16M2 10h16" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />

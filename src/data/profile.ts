@@ -12,6 +12,13 @@ export const toolbox = [
   { label: "Backend and tools", items: ["FastAPI", "PostgreSQL", "Supabase", "Docker", "Git"] },
 ];
 
+export const degree = {
+  title: "Bachelor of Computing in Computer Science",
+  school: "National University of Singapore",
+  from: 2024,
+  to: 2028,
+};
+
 export const courses = [
   "Object-Oriented Programming",
   "Data Structures and Algorithms",
@@ -23,34 +30,37 @@ export const courses = [
   "Artificial Intelligence",
 ];
 
+/** The columns of the hall timetable */
+export const hallYears = ["2024/25", "2025/26"];
+
 export const roles = [
   {
     title: "Developers",
-    years: "2025/26",
+    years: ["2025/26"],
     description:
       "Build and maintain internal web tools for residents, from event sign-ups to hall-wide dashboards, with a small student dev team.",
   },
   {
     title: "Musical Production, Sets",
-    years: "2024/25 and 2025/26",
+    years: ["2024/25", "2025/26"],
     description:
       "Design and build the stage sets for the annual hall musical, from first sketches to sourcing materials and assembling backdrops.",
   },
   {
     title: "Tech Crew",
-    years: "2024/25 and 2025/26",
+    years: ["2024/25", "2025/26"],
     description:
       "Run audio, lighting and AV for hall productions and events: rigging gear, programming cues and operating live during shows.",
   },
   {
     title: "Phoenix Press",
-    years: "2024/25 and 2025/26",
+    years: ["2024/25", "2025/26"],
     description:
       "Write, edit and lay out the hall's publication, covering events, interviews and long-form features.",
   },
   {
     title: "Welfare Committee",
-    years: "2024/25",
+    years: ["2024/25"],
     description: "Planned welfare initiatives for residents, from exam care packs to hall-wide wellbeing events.",
   },
 ];
