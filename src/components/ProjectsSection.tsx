@@ -22,12 +22,17 @@ function LineNames({ on }: { on: LineId[] }) {
 }
 
 async function Shots({ project }: { project: Project }) {
-  const { image, phoneImage, featured } = project;
+  const { image, gif, phoneImage, featured } = project;
   const snippet = snippets[project.id];
   return (
     <div className="shots relative">
       <div className={phoneImage ? "sm:w-[86%]" : ""}>
-        <CodeReveal code={await highlight(snippet)} path={snippet.path} name={project.title}>
+        <CodeReveal
+          code={await highlight(snippet)}
+          path={snippet.path}
+          name={project.title}
+          demo={gif ? { gif, still: image } : undefined}
+        >
           <Image
             src={image.src}
             width={image.width}

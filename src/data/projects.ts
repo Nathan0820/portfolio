@@ -14,6 +14,13 @@ export const lines: Line[] = [
   { id: "java", name: "Java", color: "var(--color-line-java)" },
 ];
 
+export interface Picture {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
 export interface Project {
   /** Also the anchor that the map links to. */
   id: string;
@@ -28,8 +35,10 @@ export interface Project {
   tags: string[];
   github: string;
   live?: string;
-  image: { src: string; width: number; height: number; alt: string };
-  phoneImage?: { src: string; width: number; height: number; alt: string };
+  image: Picture;
+  /** A looping recording to show in place of the image, in the same shape */
+  gif?: string;
+  phoneImage?: Picture;
   featured?: boolean;
 }
 
@@ -167,17 +176,22 @@ export const projects: Project[] = [
     kind: "Retro TV",
     date: "January 2026",
     lines: ["javascript"],
-    summary: "A retro television in your browser, with curated videos and working channel buttons.",
-    details: ["Custom video controls, and a layout that holds up on both desktop and mobile."],
+    summary: "A retro television in your browser, with 12 themed stations to flick through.",
+    details: [
+      "Each station has its own line-up, from 80s ads and cartoons to classic films, and you join a show partway through.",
+      "Work it with the buttons or a keyboard remote. Clicks, static and hum are generated in code with the Web Audio API.",
+      "One YouTube player stays alive between channels, so changing station never asks for another click.",
+    ],
     tags: ["JavaScript", "React", "Tailwind CSS", "Vite"],
     github: "https://github.com/Nathan0820/VitTV",
     live: "https://vit-tv.vercel.app",
     image: {
-      src: "/projects/vit_tv.png",
-      width: 1386,
-      height: 795,
-      alt: "VitTV playing a video on an old television with eight coloured channel buttons",
+      src: "/projects/vittv-still.webp",
+      width: 1092,
+      height: 764,
+      alt: "VitTV, an old television with 12 channel buttons, tuned to one of its themed stations",
     },
+    gif: "/projects/vittv-demo.gif",
   },
   {
     id: "snapmap",
