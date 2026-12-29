@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import { lines, projects, type LineId, type Project } from "@/data/projects";
+import { OnboardDisplay } from "./OnboardDisplay";
 
 /*
  * The rail is the map from the top of the page, turned to run downwards. Positions are in rail units,
@@ -81,18 +82,34 @@ function LineNames({ on }: { on: LineId[] }) {
   );
 }
 
+/** Train doors in the colours of the project's lines. They slide open as you reach the stop. */
+function Doors({ on }: { on: LineId[] }) {
+  const colorOf = (id: LineId) => lines.find((line) => line.id === id)?.color;
+  return (
+    <>
+      <span aria-hidden="true" className="door door-left" style={{ background: colorOf(on[0]) }} />
+      <span aria-hidden="true" className="door door-right" style={{ background: colorOf(on[on.length - 1]) }} />
+    </>
+  );
+}
+
 function Shots({ project }: { project: Project }) {
   const { image, phoneImage, featured } = project;
   return (
-    <div className="relative">
-      <Image
-        src={image.src}
-        width={image.width}
-        height={image.height}
-        alt={image.alt}
-        sizes={featured ? "(min-width: 75rem) 64rem, 90vw" : "(min-width: 64rem) 32rem, 90vw"}
-        className={`h-auto w-full rounded-lg border border-rule bg-platform ${phoneImage ? "sm:w-[86%]" : ""}`}
-      />
+    <div className="doorway relative">
+      <div
+        className={`relative overflow-clip rounded-lg border border-rule bg-platform ${phoneImage ? "sm:w-[86%]" : ""}`}
+      >
+        <Image
+          src={image.src}
+          width={image.width}
+          height={image.height}
+          alt={image.alt}
+          sizes={featured ? "(min-width: 75rem) 64rem, 90vw" : "(min-width: 64rem) 32rem, 90vw"}
+          className="h-auto w-full"
+        />
+        <Doors on={project.lines} />
+      </div>
       {phoneImage && (
         <Image
           src={phoneImage.src}
@@ -100,7 +117,7 @@ function Shots({ project }: { project: Project }) {
           height={phoneImage.height}
           alt={phoneImage.alt}
           sizes="14rem"
-          className="absolute -bottom-8 right-0 hidden h-auto w-[23%] rounded-2xl border-4 border-ink sm:block"
+          className="steps-off absolute -bottom-8 right-0 hidden h-auto w-[23%] rounded-2xl border-4 border-ink sm:block"
         />
       )}
     </div>
@@ -177,7 +194,7 @@ function Details({ project }: { project: Project }) {
 
 export function ProjectsSection() {
   return (
-    <section id="projects" className="border-t border-rule pt-16 lg:pt-24">
+    <section id="projects" className="border-t border-rule pb-6 pt-16 lg:pt-24">
       <div className="wrap">
         <h2 className="section-heading">Every stop so far</h2>
         <p className="mt-4 text-xl text-ink-soft">Newest first. Ride the line back to where it started.</p>
@@ -198,7 +215,7 @@ export function ProjectsSection() {
               ))}
             </ol>
           </div>
-          <div className="stop pb-20 pt-6 lg:pb-24">
+          <div id="nus" className="stop pb-16 pt-6">
             <Rail stop={NUS} />
             <p className="text-xl font-semibold leading-snug">
               It all starts at NUS in 2024.{" "}
@@ -207,6 +224,7 @@ export function ProjectsSection() {
               </a>
             </p>
           </div>
+          <OnboardDisplay />
         </div>
       </div>
     </section>

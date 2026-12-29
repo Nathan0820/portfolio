@@ -17,7 +17,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-block: 5rem 7rem;
   scrollbar-color: var(--color-ink-soft) var(--color-platform);
 }
 
@@ -346,6 +346,206 @@ li {
   }
   70% {
     scale: 1.18;
+  }
+}
+
+/* Train doors over each screenshot. They are open unless the browser can tie them to the scroll. */
+
+.doorway {
+  view-timeline: --doorway;
+}
+
+.door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+}
+
+.door::before {
+  content: "";
+  position: absolute;
+  inset: 14% 20% 42%;
+  border: 3px solid var(--color-ink);
+  border-radius: 10px;
+  background: var(--color-platform);
+}
+
+.door-left {
+  left: 0;
+  border-right: 2px solid var(--color-ink);
+  translate: -101%;
+}
+
+.door-right {
+  right: 0;
+  border-left: 2px solid var(--color-ink);
+  translate: 101%;
+}
+
+@supports (animation-timeline: view()) {
+  .door,
+  .steps-off {
+    animation: open-door cubic-bezier(0.6, 0, 0.3, 1) both;
+    animation-timeline: --doorway;
+    animation-range: cover 14% cover 38%;
+  }
+
+  .steps-off {
+    animation-name: step-off;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-range: cover 37% cover 50%;
+  }
+}
+
+@keyframes open-door {
+  from {
+    translate: 0;
+  }
+}
+
+@keyframes step-off {
+  from {
+    opacity: 0;
+    translate: -45% 0;
+  }
+}
+
+/* The onboard display */
+
+.onboard {
+  position: sticky;
+  z-index: 10;
+  bottom: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.7rem 0.75rem 0.7rem 1.25rem;
+  border-radius: 10px;
+  background: var(--color-ink);
+  color: #fff;
+}
+
+.onboard :focus-visible {
+  outline-color: var(--color-line-java);
+  outline-offset: -2px;
+}
+
+.onboard-text {
+  animation: announce 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* One line each, so that the display never changes height */
+.onboard-text p {
+  text-wrap: nowrap;
+}
+
+@keyframes announce {
+  from {
+    opacity: 0;
+    translate: 0 0.6rem;
+  }
+}
+
+.onboard-stops {
+  position: relative;
+  display: flex;
+}
+
+.onboard-stops::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 3px);
+  left: calc(100% / 16);
+  right: calc(100% / 16);
+  height: 6px;
+  background: var(--color-line-javascript);
+}
+
+.onboard-stop {
+  position: relative;
+  display: grid;
+  height: 2.75rem;
+  place-items: center;
+}
+
+.onboard-stop::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 3px solid #fff;
+  border-radius: 99px;
+  background: var(--color-ink);
+  transition: scale 160ms ease-out;
+}
+
+.onboard-stop.is-passed::before {
+  background: #fff;
+}
+
+.onboard-stop:hover::before {
+  scale: 1.35;
+}
+
+.onboard-name {
+  position: absolute;
+  bottom: calc(100% + 0.9rem);
+  right: 50%;
+  translate: 50% 0;
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  background: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.onboard-stop:hover .onboard-name,
+.onboard-stop:focus-visible .onboard-name {
+  opacity: 1;
+}
+
+.onboard-train {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  width: 34px;
+  height: 20px;
+  translate: -50% -50%;
+  border-radius: 6px;
+  background:
+    linear-gradient(var(--color-ink) 0 0) 7px 50% / 7px 8px no-repeat,
+    linear-gradient(var(--color-ink) 0 0) calc(100% - 7px) 50% / 7px 8px no-repeat,
+    var(--color-line-java);
+  pointer-events: none;
+  transition: left 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 47.99rem) {
+  .onboard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+    bottom: 0.6rem;
+    padding: 0.7rem 0.5rem 0.2rem;
+  }
+
+  .onboard-text {
+    padding-inline: 0.6rem;
+  }
+
+  .onboard-name {
+    display: none;
+  }
+}
+
+/* Too short to give up the space, such as a phone on its side */
+@media (max-height: 30rem) {
+  .onboard {
+    position: static;
   }
 }
 
